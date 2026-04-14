@@ -1,0 +1,70 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install required packages
+  apt:
+    name: "{{ gitlab_packages }}"
+    state: present
+
+- name: Download GitLab repository setup script
+  get_url:
+    url: https://packages.gitlab.com/install/repositories/gitlab/gitlab-ee/script.deb.sh
+    dest: /tmp/gitlab_install.sh
+    mode: '0755'
+
+- name: Execute GitLab repository setup script
+  command: bash /tmp/gitlab_install.sh
+  args:
+    creates: /etc/apt/sources.list.d/gitlab_gitlab-ee.list
+
+- name: Update apt cache after adding GitLab repo
+  apt:
+    update_cache: yes
+
+- name: Install GitLab EE
+  apt:
+    name: "gitlab-ee={{ gitlab_version }}-ee.0"
+    state: present
+  environment:
+    EXTERNAL_URL: "{{ gitlab_external_url }}"
+
+- name: Deploy GitLab configuration file
+  template:
+    src: gitlab.rb.j2
+    dest: /etc/gitlab/gitlab.rb
+    owner: root
+    group: root
+    mode: '0600'
+  notify: reconfigure gitlab
+
+- name: Ensure GitLab is running
+  command: gitlab-ctl start
+  changed_when: false
+
+- name: Wait for GitLab to respond
+  uri:
+    url: "{{ gitlab_external_url }}"
+    status_code: [200, 302]
+    validate_certs: no
+  register: result
+  until: result.status in [200, 302]
+  retries: 30
+  delay: 10
+
+- name: Set GitLab root password
+  command: >
+    gitlab-rails runner
+    "user = User.find_by(username: 'root');
+     user.password = 'Password123!';
+     user.password_confirmation = 'Password123!';
+     user.save!"
+  no_log: true
+
+- name: Disable public sign-ups
+  command: >
+    gitlab-rails runner
+    "ApplicationSetting.current.update!(signup_enabled: false)"
+  changed_when: false

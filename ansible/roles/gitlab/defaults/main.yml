@@ -1,0 +1,11 @@
+gitlab_version: "16.11.0"
+gitlab_external_url: "http://{{ ansible_host }}"
+gitlab_time_zone: "UTC"
+gitlab_backup_keep_time: 604800
+
+gitlab_packages:
+  - curl
+  - openssh-server
+  - ca-certificates
+  - tzdata
+  - perl

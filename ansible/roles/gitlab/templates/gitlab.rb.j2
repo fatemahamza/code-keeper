@@ -1,0 +1,13 @@
+external_url '{{ gitlab_external_url }}'
+
+gitlab_rails['time_zone'] = '{{ gitlab_time_zone }}'
+gitlab_rails['backup_keep_time'] = {{ gitlab_backup_keep_time }}
+gitlab_rails['gitlab_signup_enabled'] = false
+
+puma['worker_processes'] = 2
+puma['min_threads'] = 1
+puma['max_threads'] = 4
+
+sidekiq['max_concurrency'] = 10
+
+prometheus_monitoring['enable'] = false

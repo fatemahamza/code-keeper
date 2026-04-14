@@ -1,0 +1,53 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install required packages
+  apt:
+    name:
+      - curl
+      - ca-certificates
+    state: present
+
+- name: Add GitLab Runner repository
+  get_url:
+    url: https://packages.gitlab.com/install/repositories/runner/gitlab-runner/script.deb.sh
+    dest: /tmp/gitlab_runner_install.sh
+    mode: '0755'
+
+- name: Execute GitLab Runner repository setup script
+  command: bash /tmp/gitlab_runner_install.sh
+  args:
+    creates: /etc/apt/sources.list.d/runner_gitlab-runner.list
+
+- name: Install GitLab Runner
+  apt:
+    name: gitlab-runner
+    state: present
+    update_cache: yes
+
+- name: Install Docker
+  apt:
+    name:
+      - docker.io
+    state: present
+
+- name: Add gitlab-runner user to docker group
+  user:
+    name: gitlab-runner
+    groups: docker
+    append: yes
+
+- name: Register GitLab Runner
+  command: >
+    gitlab-runner register
+    --non-interactive
+    --url "http://100.52.243.152"
+    --token "YOUR_RUNNER_TOKEN"
+    --executor "docker"
+    --docker-image "alpine:latest"
+    --description "gitlab-runner"
+  args:
+    creates: /etc/gitlab-runner/config.toml

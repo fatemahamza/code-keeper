@@ -1,0 +1,14 @@
+---
+- name: Deploy and configure GitLab Runner
+  hosts: runners
+  become: true
+
+  roles:
+    - runner
+
+  post_tasks:
+    - name: Print runner info
+      debug:
+        msg:
+          - "GitLab Runner deployed successfully!"
+          - "Connected to: http://100.52.243.152"

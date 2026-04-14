@@ -1,0 +1,9 @@
+# Terraform
+/ansible/terraform/.terraform/
+/ansible/terraform/terraform.tfstate
+/ansible/terraform/terraform.tfstate.backup
+/ansible/terraform/.terraform.lock.hcl
+
+# Ansible secrets
+group_vars/all/vault.yml
+*.pem
